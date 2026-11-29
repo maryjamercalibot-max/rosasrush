@@ -156,9 +156,23 @@ level_back_button = pygame.Rect(
 )
 
 level_complete_button = pygame.Rect(
-    330,
-    365,
-    240,
+    45,
+    430,
+    180,
+    48
+)
+
+replay_level_button = pygame.Rect(
+    360,
+    430,
+    180,
+    48
+)
+
+next_level_button = pygame.Rect(
+    675,
+    430,
+    180,
     48
 )
 
@@ -930,6 +944,9 @@ best_survival_time = 0
 run_start_ticks = None
 pause_started_ticks = None
 
+rose_count = 0
+level_time_seconds = 0
+
 SAVE_FILE = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
     "rosas_rush_data.json"
@@ -1001,14 +1018,19 @@ def save_data():
     except OSError as error:
         print("Could not save game data:", error)
 
-def complete_level():  
-    global game_state
+def complete_level():
+    global game_state, level_time_seconds
 
-    #remember the comple level
+    if run_start_ticks is not None:
+        level_time_seconds = (
+            pygame.time.get_ticks() - run_start_ticks
+        ) // 1000
+    else:
+        level_time_seconds = 0
+
     if selected_level not in completed_levels:
         completed_levels.append(selected_level)
 
-    #unlock next lev
     next_level = selected_level + 1
 
     if next_level in levels:
@@ -1016,7 +1038,6 @@ def complete_level():
             unlocked_levels.append(next_level)
 
     save_data()
-
     game_state = LEVEL_COMPLETE
 
 def reset_saved_data():
@@ -1670,16 +1691,10 @@ screen.blit(
 )  
 
 def draw_level_complete_screen():
+
     screen.fill(BACKGROUND)
     draw_menu_atmosphere()
 
-    #dark overlay
-    overlay = pygame.Surface(
-        (WIDTH, HEIGHT),
-        pygame.SRCALPHA
-    )
-
-    # title
     title = title_font.render(
         "LEVEL COMPLETE!",
         True,
@@ -1689,26 +1704,25 @@ def draw_level_complete_screen():
     screen.blit(
         title,
         title.get_rect(
-            center=(WIDTH // 2, 105)
+            center=(WIDTH // 2, 75)
         )
     )
 
-    # level name
     level_name = levels[selected_level]["name"]
 
     name_text = button_font.render(
-        level_name,  
+        level_name,
         True,
         PINK
     )
+
     screen.blit(
         name_text,
         name_text.get_rect(
-            center=(WIDTH // 2, 175)
+            center=(WIDTH // 2, 135)
         )
     )
 
-    # completion message
     message = small_font.render(
         "You made it through the challenge!",
         True,
@@ -1718,24 +1732,49 @@ def draw_level_complete_screen():
     screen.blit(
         message,
         message.get_rect(
-            center=(WIDTH // 2, 220)
+            center=(WIDTH // 2, 175)
         )
     )
 
-    #final score
     score_text = button_font.render(
         f"FINAL SCORE: {score}",
-        True, CYAN
+        True,
+        CYAN
     )
 
     screen.blit(
         score_text,
         score_text.get_rect(
+            center=(WIDTH // 2, 230)
+        )
+    )
+
+    gems_text = small_font.render(
+        f"GEMS COLLECTED: {gem_count}",
+        True,
+        CYAN
+    )
+
+    screen.blit(
+        gems_text,
+        gems_text.get_rect(
             center=(WIDTH // 2, 275)
         )
     )
 
-    #coins collected
+    roses_text = small_font.render(
+        f"ROSES COLLECTED: {rose_count}",
+        True,
+        PINK
+    )
+
+    screen.blit(
+        roses_text,
+        roses_text.get_rect(
+            center=(WIDTH // 2, 310)
+        )
+    )
+
     coins_text = small_font.render(
         f"COINS COLLECTED: {coins_collected}",
         True,
@@ -1745,17 +1784,67 @@ def draw_level_complete_screen():
     screen.blit(
         coins_text,
         coins_text.get_rect(
-            center=(WIDTH // 2, 315)
+            center=(WIDTH // 2, 345)
         )
     )
 
-    # button
-    draw_button(
-        level_complete_button,
-        "LEVEL SELECT",
-        pygame.mouse.get_pos()
+    minutes = level_time_seconds // 60
+    seconds = level_time_seconds % 60
+
+    time_text = small_font.render(
+        f"TIME TAKEN: {minutes:02d}:{seconds:02d}",
+        True,
+        WHITE
     )
 
+    screen.blit(
+        time_text,
+        time_text.get_rect(
+            center=(WIDTH // 2, 380)
+        )
+    )
+
+    if selected_level == max(levels):
+
+        level_complete_button.x = 210
+        replay_level_button.x = 510
+
+        draw_button(
+            level_complete_button,
+            "LEVEL SELECT",
+            pygame.mouse.get_pos()
+        )
+
+        draw_button(
+            replay_level_button,
+            "REPLAY",
+            pygame.mouse.get_pos()
+        )
+
+    else:
+
+        level_complete_button.x = 45
+        replay_level_button.x = 360
+        next_level_button.x = 675
+
+        draw_button(
+            level_complete_button,
+            "LEVEL SELECT",
+            pygame.mouse.get_pos()
+        )
+
+        draw_button(
+            replay_level_button,
+            "REPLAY",
+            pygame.mouse.get_pos()
+        )
+
+        draw_button(
+            next_level_button,
+            "NEXT LEVEL",
+            pygame.mouse.get_pos()
+        )
+        
 # DRAW GROUND TEXTURES
 
 def draw_ground_texture(x, width):
@@ -2462,6 +2551,7 @@ def reset_game():
     global combo, combo_timer, combo_bonus
     global next_coin_x
     global coins_collected
+    global rose_count, level_time_seconds
 
     player = pygame.Rect(
         PLAYER_X,
@@ -2478,6 +2568,7 @@ def reset_game():
     game_over_alpha = 0
 
     run_start_ticks = None
+    level_time_seconds = 0
 
     game_tutorial_active = False
     game_tutorial_step = 0
@@ -2494,7 +2585,7 @@ def reset_game():
 
     current_pattern_index = 0
     next_pattern_x = WIDTH + 500
-    
+
     achievement_notifications.clear()
 
     player_scale_x = 1.0
@@ -2503,9 +2594,7 @@ def reset_game():
     target_scale_x = 1.0
     target_scale_y = 1.0
 
-
     player_animation_timer = 0
-
 
     platforms.clear()
     gaps.clear()
@@ -2520,13 +2609,15 @@ def reset_game():
     jump_trail.clear()
     landing_particles.clear()
     coins.clear()
+
+
     coins_collected = 0
+    rose_count = 0
 
     spawn_platform(650)
 
-    # Initial mushroom decorations
+    #Initial mushroom deco
     for x in range(300, 1800, 250):
-
         size = random.randint(12, 18)
 
         mushrooms.append((
@@ -2556,6 +2647,7 @@ def reset_game():
 
     game_speed = 5
     score = 0
+    gem_count = 0
     game_over = False
 
     next_platform_x = WIDTH + 1400
@@ -2563,12 +2655,12 @@ def reset_game():
     next_obstacle_x = WIDTH + 550
     next_mushroom_x = WIDTH + 300
     next_gem_x = WIDTH + 650
-    gem_count = 0
     next_rose_x = WIDTH + 350
     next_saw_x = WIDTH + 1200
     next_orb_x = WIDTH + 1000
     next_pad_x = WIDTH + 1600
     next_coin_x = WIDTH + 500
+
 
     # Initialize grass, fireflies, and particles
     create_environment()
@@ -2789,6 +2881,20 @@ while running:
                     if level_complete_button.collidepoint(mouse_pos):
                         game_state = LEVEL_SELECT
 
+                    elif replay_level_button.collidepoint(mouse_pos):
+                        reset_game ()
+                        game_speed = levels[selected_level]["speed"]
+                        game_state = PLAYING
+
+                    elif (
+                        selected_level < max(levels)
+                        and next_level_button.collidepoint(mouse_pos)
+                    ):
+                        selected_level += 1
+
+                        reset_game()
+                        game_speed = levels[selected_level]["speed"]
+                        game_state = PLAYING 
 
                 elif game_state == SHOP:
                     if cube_category_button.collidepoint(mouse_pos):
@@ -3543,6 +3649,7 @@ while running:
 
                 score += 10
                 total_roses += 1
+                rose_count += 1
 
                 save_data()
 
