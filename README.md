@@ -53,6 +53,13 @@ For Week 5:
 2. Download RosasRush-v1.3.0.exe from release assets.
 3. Open the downloaded file to play.
 
+For Week 6:
+[Rosas Rush v.1.4.0 - Download Demo]()
+
+1. Open the release link above.
+2. Download RosasRush-v1.4.8.exe from the release assets.
+3. Open the downloaded file to play.
+
 You dont need to install python or pygame separately.
 
 ## Made With
@@ -124,6 +131,15 @@ You dont need to install python or pygame separately.
 - to make it more visually appealing, i improved the previews by animating them. Rose cube slowly rotates in its preview, Neon Cube has a glowing effect, Trails particles move instead of staying still, and the death effects particles run in circles
 - i added an inspection system and fixed item selection and selection highlighting
 - i also designed an item inspection panel that shows item name, item price in coins, and ownership status
+
+### WEEK 6 (rosasrush5.py)
+- i tried drafting the main menu screen to make it more customized but it turned out not very visually appealing so i planned to not use it
+- i added a level selection screen where you can select levels (only the easy level is available when you're just starting)
+- also added a level complete screen that shows up after you've completed a level
+- created level-specific patterns for obstacles to make each level have their own identity
+- integrated a level complete statistics. It shows the completion screen that contains final score, gems, roses, coins collected in that level, and the time taken to finish the level
+- improved the progression flow and added more level completion buttons, such as next level, replay, and level select buttons
+
 
 ## About the Project
 
