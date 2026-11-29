@@ -847,18 +847,33 @@ levels = {
         "speed": 5,
         "target_score": 1800,
         "obstacle_frequency": (650, 850),
-        "unlocked": True
+        "unlocked": True,
 
+        "patterns": [
+            ["spike"],
+            ["spike", "spike"],
+            ["block"],
+            ["double_spike"],
+            ["spike", "block"]
+        ]
     },
 
     2: {
         "name": "NEON PATH",
         "difficulty": "NORMAL",
-        "description": "A faster journey through the neon forest.",
+        "decription": "A faster journey through the neon forest.",
         "speed": 6,
         "target_score": 3000,
         "obstacle_frequency": (500, 700),
-        "unlocked": False
+        "unlocked": False,
+
+        "patterns": [
+            ["double_spike"],
+            ["block", "saw"],
+            ["spike", "spike"],
+            ["moving_block"],
+            ["double_spike", "saw"]
+        ]
     },
 
     3: {
@@ -868,14 +883,25 @@ levels = {
         "speed": 7,
         "target_score": 4500,
         "obstacle_frequency": (400, 600),
-        "unlocked": False
+        "unlocked": False,
 
+        "patterns": [
+            ["triple_spike"],
+            ["moving_block", "saw"],
+            ["double_spike", "hanging_spike"],
+            ["triple_spike", "saw"],
+            ["block", "double_spike"]
+        ]
     }
 }
 
 selected_level = 1
 unlocked_levels = [1]
 completed_levels = []
+
+current_pattern_index = 0
+next_pattern_x = WIDTH + 500
+PATTERN_SPACING = 350
 
 # GAME SETTINGS
 game_speed = 5
@@ -2125,8 +2151,7 @@ def draw_coins(coin, time):
     )
 
 # SPAWN OBSTACLES
-def spawn_obstacle(x):
-
+def spawn_obstacles(x):
     if selected_level == 1:
         weights = [6, 2, 0, 3, 0, 0]
 
@@ -2151,7 +2176,6 @@ def spawn_obstacle(x):
 
     if obstacle_type == "double_spike":
         spike_count = 2
-
     elif obstacle_type == "triple_spike":
         spike_count = 3
     else:
@@ -2159,6 +2183,7 @@ def spawn_obstacle(x):
 
     if obstacle_type == "block":
         obstacle_width = 40
+
     elif obstacle_type in ["moving_block", "hanging_spike"]:
         obstacle_width = 45
     else:
@@ -2187,7 +2212,7 @@ def spawn_obstacle(x):
     if obstacle_type in [
         "spike",
         "double_spike",
-        "triple_spike"
+        "triple_spike",
     ]:
         for i in range(spike_count):
             rect = pygame.Rect(
@@ -2202,6 +2227,19 @@ def spawn_obstacle(x):
                 "type": "spike"
             })
 
+    elif obstacle_type == "block":
+        rect = pygame.Rect(
+            x,
+            GROUND_Y - 50,
+            40,
+            50
+        )
+
+        obstacles.append({
+            "rect": rect,
+            "type": "block"
+        })
+
     elif obstacle_type == "moving_block":
         rect = pygame.Rect(
             x,
@@ -2210,13 +2248,12 @@ def spawn_obstacle(x):
             45
         )
 
-        obstacle.append({
+        obstacles.append({
             "rect": rect,
             "type": "moving_block",
             "base_y": GROUND_Y - 100,
             "phase": random.uniform(0, 6.28),
             "amplitude": random.randint(35, 65)
-
         })
 
     elif obstacle_type == "hanging_spike":
@@ -2231,19 +2268,8 @@ def spawn_obstacle(x):
             "rect": rect,
             "type": "hanging_spike"
         })
-
 def spawn_saw(x):
 
-    if selected_level == 1:
-        return
-
-    elif selected_level == 2:
-        if random.random() > 0.35:
-            return
-
-    else:
-        if random.random() > 0.60:
-            return
     for gap in gaps:
         if (
             x < gap.right + GAP_SAFE_DISTANCE
@@ -2266,6 +2292,126 @@ def spawn_saw(x):
         "angle": 0,
         "grounded": True
     })
+
+# spawn level patterns
+def spawn_level_patterns(x):
+    global current_pattern_index
+
+    level_patterns = levels[selected_level]["patterns"]
+
+    pattern = level_patterns[current_pattern_index]
+
+    current_pattern_index += 1
+
+    if current_pattern_index >= len(level_patterns):
+        current_pattern_index = 0
+
+    spacing = 350
+
+    for index, obstacle_type in enumerate(pattern):
+        obstacle_x = x +(index * spacing)
+
+        if obstacle_type == "saw":
+            spawn_saw(obstacle_x)
+
+        else:
+            spawn_specific_obstacle(obstacle_x, obstacle_type)
+
+# spawn a specific obstacle
+def spawn_specific_obstacle(x, obstacle_type):
+
+    if obstacle_type == "spike":
+        spike_count = 1
+    elif obstacle_type == "double_spike":
+        spike_count = 2
+    elif obstacle_type == "triple_spike":
+        spike_count = 3
+    else:
+        spike_count = 1
+
+    if obstacle_type == "block":
+        obstacle_width = 40
+    elif obstacle_type in ["moving_block", "hanging_spike"]:
+        obstacle_width = 45
+    else:
+        obstacle_width = spike_count * 35
+
+    for gap in gaps:
+        if (
+            x < gap.right + GAP_SAFE_DISTANCE
+            and x + obstacle_width > gap.left - GAP_SAFE_DISTANCE
+        ):
+            return
+
+    for obstacle in obstacles:
+        if abs(obstacle["rect"].x - x) < OBSTACLE_SAFE_DISTANCE:
+            return
+
+    for saw in saws:
+        if (
+            x < saw["x"] + saw["radius"] + OBSTACLE_SAFE_DISTANCE
+            and x + obstacle_width > saw["x"] - OBSTACLE_SAFE_DISTANCE
+        ):
+            return
+
+    if obstacle_type in ["spike", "double_spike", "triple_spike"]:
+
+        for i in range(spike_count):
+            rect = pygame.Rect(
+                x + i * 35,
+                GROUND_Y - 35,
+                35,
+                35
+            )
+
+            obstacles.append({
+                "rect": rect,
+                "type": "spike"
+            })
+
+    elif obstacle_type == "block":
+
+        rect = pygame.Rect(
+            x,
+            GROUND_Y - 50,
+            40,
+            50
+        )
+
+        obstacles.append({
+            "rect": rect,
+            "type": "block"
+        })
+
+    elif obstacle_type == "moving_block":
+        rect = pygame.Rect(
+            x,
+            GROUND_Y - 100,
+            45,
+            45
+        )
+
+        obstacles.append({
+            "rect": rect,
+            "type": "moving_block",
+            "base_y": GROUND_Y - 100,
+            "phase": random.uniform(0, 6.28),
+            "amplitude": random.randint(35, 65)
+        })
+
+    elif obstacle_type == "hanging_spike":
+
+        rect = pygame.Rect(
+            x,
+            250,
+            45,
+            70
+        )
+
+        obstacles.append({
+            "rect": rect,
+            "type": "hanging_spike"
+        })
 
 #spawn jump orbs
 
@@ -2292,13 +2438,11 @@ def spawn_jump_pad(x):
 
     rect = pygame.Rect(x, GROUND_Y - 12, 50, 12)
 
-    jump_pads.append(rect)
-    
-
 # RESET GAME
 def reset_game():
 
-
+    global current_pattern_index
+    global next_pattern_x
     global game_tutorial_active, game_tutorial_step
     global tutorial_orb_used, tutorial_pad_used
     global tutorial_gem_collected, tutorial_rose_collected
@@ -2348,7 +2492,9 @@ def reset_game():
     combo_timer = 0
     combo_bonus = 0
 
-
+    current_pattern_index = 0
+    next_pattern_x = WIDTH + 500
+    
     achievement_notifications.clear()
 
     player_scale_x = 1.0
@@ -3044,23 +3190,13 @@ while running:
 
             next_gap_x = WIDTH + random.randint(1800, 2400)
 
-        # Generate obstacles
-        next_obstacle_x -= game_speed
+        # Generate Level Patterns
+        next_pattern_x -= game_speed
 
-        if next_obstacle_x < WIDTH:
+        if next_pattern_x < WIDTH:
+            spawn_level_patterns(WIDTH)
 
-            spawn_obstacle(WIDTH)
-
-            next_obstacle_x = WIDTH + random.randint(550, 750)
-
-        next_saw_x -= game_speed
-
-        if next_saw_x < WIDTH:
-
-            spawn_saw(WIDTH)
-
-            next_saw_x = WIDTH + random.randint(1200, 1700)
-
+            next_pattern_x = WIDTH + random.randint(1100, 1500)
         next_orb_x -= game_speed
 
         if next_orb_x < WIDTH:

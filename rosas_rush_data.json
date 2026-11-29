@@ -1,15 +1,15 @@
 {
     "player_name": "MJ",
-    "high_score": 1800,
-    "total_gems": 15,
-    "total_roses": 40,
-    "total_orb_activations": 15,
-    "runs_completed": 14,
-    "best_combo": 2,
-    "best_survival_time": 23,
+    "high_score": 2300,
+    "total_gems": 29,
+    "total_roses": 65,
+    "total_orb_activations": 27,
+    "runs_completed": 22,
+    "best_combo": 4,
+    "best_survival_time": 31,
     "tutorial_completed": true,
     "game_tutorial_completed": true,
-    "coin_balance": 29,
+    "coin_balance": 51,
     "owned_items": [
         "Classic Cube"
     ],
@@ -32,6 +32,6 @@
         "rose_keeper": true,
         "combo_master": false,
         "first_flight": true,
-        "dedicated_player": false
+        "dedicated_player": true
     }
 }
