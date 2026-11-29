@@ -54,7 +54,7 @@ For Week 5:
 3. Open the downloaded file to play.
 
 For Week 6:
-[Rosas Rush v.1.4.0 - Download Demo]()
+[Rosas Rush v.1.4.0 - Download Demo](https://github.com/maryjamercalibot-max/rosasrush/releases/tag/v1.4.0)
 
 1. Open the release link above.
 2. Download RosasRush-v1.4.8.exe from the release assets.
@@ -139,7 +139,6 @@ You dont need to install python or pygame separately.
 - created level-specific patterns for obstacles to make each level have their own identity
 - integrated a level complete statistics. It shows the completion screen that contains final score, gems, roses, coins collected in that level, and the time taken to finish the level
 - improved the progression flow and added more level completion buttons, such as next level, replay, and level select buttons
-
 
 ## About the Project
 
