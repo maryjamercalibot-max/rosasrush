@@ -1,15 +1,15 @@
 {
     "player_name": "MJ",
     "high_score": 2300,
-    "total_gems": 65,
-    "total_roses": 132,
-    "total_orb_activations": 49,
-    "runs_completed": 30,
+    "total_gems": 70,
+    "total_roses": 138,
+    "total_orb_activations": 53,
+    "runs_completed": 32,
     "best_combo": 4,
     "best_survival_time": 31,
     "tutorial_completed": true,
     "game_tutorial_completed": true,
-    "coin_balance": 101,
+    "coin_balance": 108,
     "owned_items": [
         "Classic Cube"
     ],
@@ -18,11 +18,27 @@
     "equipped_death_effect": null,
     "unlocked_levels": [
         1,
+        2,
         2
     ],
     "completed_levels": [
         1
     ],
+    "level_records": {
+        "1": {
+            "best_score": 1802,
+            "fastest_time": 0,
+            "fasstest_time": 0
+        },
+        "2": {
+            "best_score": 0,
+            "fastest_time": 0
+        },
+        "3": {
+            "best_score": 0,
+            "fastest_time": 0
+        }
+    },
     "achievements": {
         "first_bloom": true,
         "gem_collector": true,
